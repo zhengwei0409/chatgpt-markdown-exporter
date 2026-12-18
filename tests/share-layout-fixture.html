@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>New Share Link layout fixture</title>
+<style>body{max-width:720px;margin:24px auto;font:16px system-ui}img{width:300px;height:120px}#result{white-space:pre-wrap}</style>
+<ol data-conversation-transcript aria-label="Conversation">
+<li data-message-role="user"><h4 aria-label="You said:"></h4>Explain a topic.</li>
+<li data-message-role="assistant">
+  <h4 data-message-attribution aria-label="ChatGPT said:"></h4>
+  <div aria-busy="false">
+    <div data-assistant-reasoning-summary>Worked for 18s</div>
+    <section aria-label="DIL content" dir="auto">
+      <h1 data-d-component="title">A rich answer</h1>
+      <p data-d-component="text">A complete explanation with <span data-d-component="text" data-d-inline style="font-weight:600">bold text</span>.</p>
+      <div data-d-component="box"><img data-d-component="svg" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120'%3E%3Crect width='300' height='120' fill='teal'/%3E%3C/svg%3E"><span data-d-component="caption">Embedded SVG caption</span></div>
+      <div data-d-component="card"><h4>Interactive example</h4><div data-d-component="slider"><input type="range"></div><p>Do not export this interactive block.</p></div>
+      <h2 data-d-component="title">Summary</h2>
+      <div data-d-component="table"><table><tr><th>Name</th><th>Value</th></tr><tr><td>Example</td><td>42</td></tr></table></div>
+      <p data-d-component="text">Final sentence.</p>
+    </section>
+  </div>
+  <div data-message-actions aria-label="Response actions"><button>Copy response</button></div>
+</li></ol>
+<pre id="result">Testing…</pre>
+<script src="../page.js"></script>
+<script>
+(async()=>{try{
+  const r=await window.__chatMarkdownExporter.prepare({interactive:false,questions:true});
+  const checks=[
+    ['response without legacy attributes',r.responses===1],
+    ['text retained',r.markdown.includes('Final sentence.')&&r.markdown.includes('**bold text**')],
+    ['SVG retained',r.targets.length===1&&r.targets[0].embedded],
+    ['caption kept',r.markdown.includes('Embedded SVG caption')],
+    ['interactive skipped',r.skipped===1&&!r.markdown.includes('Do not export this interactive block.')],
+    ['table retained',r.markdown.includes('| Example | 42 |')],
+    ['question retained',r.markdown.includes('Explain a topic.')],
+    ['reasoning omitted',!r.markdown.includes('Worked for 18s')]
+  ];document.querySelector('#result').textContent=checks.map(([k,v])=>(v?'PASS ':'FAIL ')+k).join('\n')+'\n\n'+r.markdown;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack;}})();
+</script>
+</html>

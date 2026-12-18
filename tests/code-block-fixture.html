@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Native code export</title>
+<div data-message-role="assistant"><section aria-label="DIL content">
+  <div>
+    <span data-message-content-controls><button data-code-copy-state="idle">Copy code</button></span>
+    <div><span>http</span></div>
+    <pre><code data-code-language="http">GET /movie-720p.mp4 HTTP/1.1
+Host: cdn.example.com
+Range: bytes=0-999999</code></pre>
+  </div>
+  <p>Use <code data-d-component="code">Range</code> here.</p>
+  <div data-d-component="card">
+    <button data-d-component="button">Copy code</button>
+    <pre><code data-code-language="python"><span>if ready:</span>
+
+    print("```")</code></pre>
+  </div>
+  <div data-d-component="grid"><code data-code-language="sql">SELECT 1;</code></div>
+  <div class="cm-content" contenteditable="true"><div class="cm-line">first</div><div class="cm-line"><br></div><div class="cm-line">  last</div></div>
+  <div data-d-component="box">
+    <div><svg width="16" height="16"></svg><span>HTTP</span><button aria-label="Wrap lines"><svg></svg></button><button aria-label="Copy"><svg></svg></button></div>
+    <div><div><span>GET</span> /sample HTTP/1.1</div><div>Host: example.com</div><div>Range: bytes=0-999999</div></div>
+  </div>
+  <div><div><span>Python</span><button aria-label="Copy code"><svg></svg></button><svg></svg></div>
+    <div style="white-space: pre">if active:
+    print(42)</div>
+  </div>
+</section></div>
+<pre id="result">Testing…</pre>
+<script src="../page.js"></script>
+<script>
+(async()=>{
+  const result=document.querySelector('#result');
+  try {
+    for(const interactive of [false,true]){
+      const {markdown,targets,skipped}=await window.__chatMarkdownExporter.prepare({interactive});
+      const expected=[
+        '```http\nGET /sample HTTP/1.1\nHost: example.com\nRange: bytes=0-999999\n```',
+        '```python\nif active:\n    print(42)\n```',
+        '```http\nGET /movie-720p.mp4 HTTP/1.1\nHost: cdn.example.com\nRange: bytes=0-999999\n```',
+        'Use `Range` here.',
+        '````python\nif ready:\n\n    print("```")\n````',
+        '```sql\nSELECT 1;\n```',
+        '```\nfirst\n\n  last\n```'
+      ];
+      if(targets.length||skipped||markdown.includes('\nhttp\n')||markdown.includes('Copy code')||
+         !expected.every(s=>markdown.split(s).length===2))throw Error('interactive='+interactive+'\n'+markdown);
+    }
+    result.textContent='PASS native code with snapshots on and off';
+  }catch(e){result.textContent='FAIL '+e.stack;}
+})();
+</script>

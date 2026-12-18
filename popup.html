@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat to Markdown</title>
+<style>
+:root { color-scheme: light dark; font: 14px system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { width: 330px; margin: 0; padding: 20px; }
+h1 { font-size: 19px; margin: 0 0 8px; letter-spacing: -.4px; }
+p { line-height: 1.5; font-size: 13px; margin: 0 0 16px; opacity: .75; }
+label { display: flex; gap: 9px; align-items: start; margin: 12px 0; }
+input { accent-color: #427e69; }
+button { width: 100%; padding: 11px; font: inherit; font-weight: 650; border: 0; border-radius: 8px; background: #217654; color: white; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+#status { min-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 13px 0 0; font-size: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>Chat to Markdown <small>v1.0.3</small></h1>
+<p>Open a ChatGPT Share Link. Export responses and visual diagrams into a portable ZIP for Typora.</p>
+<label><input id="questions" type="checkbox"> Include your questions</label>
+<label><input id="interactive" type="checkbox"> Save snapshots of interactive widgets</label>
+<button id="export">Export current conversation</button>
+<div id="status" role="status" aria-live="polite"></div>
+<script src="zip.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

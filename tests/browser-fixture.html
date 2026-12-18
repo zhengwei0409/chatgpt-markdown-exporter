@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Exporter DOM fixture</title>
+<style>body{font:16px system-ui;max-width:720px;margin:40px auto}svg{width:88px;height:60px}img{width:120px;height:80px} #test-result{white-space:pre-wrap;background:#eee;padding:12px}</style>
+<body>
+<h1>Exporter DOM fixture</h1>
+<div data-assistant-markdown-root>
+  <section>
+    <p>Intro <strong>bold</strong> and <code>Java</code>.</p>
+    <h2>Table</h2>
+    <table><thead><tr><th>Name</th><th>Code</th></tr></thead><tbody><tr><td>Java</td><td>17</td></tr></tbody></table>
+    <ul><li>First</li><li>Second</li></ul>
+    <pre><code class="language-mermaid">flowchart TD
+A --&gt; B</code></pre>
+    <div><svg viewBox="0 0 100 60"><rect width="90" height="50" fill="teal"/></svg><p>Static diagram</p><svg viewBox="0 0 100 60"><rect width="90" height="50" fill="black"/></svg></div>
+    <div><p>Interactive demo</p><input type="range"><button>Next</button></div>
+    <p>Final paragraph.</p>
+  </section>
+</div>
+<div data-assistant-markdown-root><section>
+  <div class="markdown"><p>A second answer with a complete sentence.</p></div>
+  <div><svg viewBox="0 0 100 60"><rect width="90" height="50" fill="teal"/></svg><p>Second diagram</p></div>
+  <div class="markdown"><p>Text after the diagram.</p></div>
+</section></div>
+<pre id="test-result">Testing…</pre>
+<script src="../page.js"></script>
+<script>
+(async()=>{
+  try{
+    const r=await window.__chatMarkdownExporter.prepare({interactive:false,questions:false});
+    const md=r.markdown;
+    const checks=[
+      ['two responses',r.responses===2],
+      ['inline formatting',md.includes('**bold**')&&md.includes('`Java`')],
+      ['table',md.includes('| Name | Code |')&&md.includes('| Java | 17 |')],
+      ['list',md.includes('- First')&&md.includes('- Second')],
+      ['mermaid source',md.includes('```mermaid\nflowchart TD\nA --> B')],
+      ['static diagram reference',r.targets.length===2&&md.includes('assets/visual-001.png')],
+      ['interactive omitted',r.skipped===1&&!md.includes('Interactive demo')],
+      ['last response',md.includes('A second answer with a complete sentence.')],
+      ['mixed rich response',md.includes('assets/visual-002.png')&&md.includes('Text after the diagram.')]
+    ];
+    document.querySelector('#test-result').textContent=checks.map(([n,ok])=>(ok?'PASS ':'FAIL ')+n).join('\n')+'\n\n'+(checks.every(c=>c[1])?'ALL PASS':'FAILURES')+'\n\n'+md;
+  }catch(e){document.querySelector('#test-result').textContent='FAIL '+e.stack;}
+})();
+</script>
+</body></html>
