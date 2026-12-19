@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chat to Markdown",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Export visible ChatGPT shared responses to Markdown with local PNG diagrams and images.",
   "permissions": ["activeTab", "scripting", "downloads"],
   "action": {

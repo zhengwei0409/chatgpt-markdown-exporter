@@ -43,3 +43,11 @@ test('null browser response reports the actual failed operation',async()=>{
   popup.chrome.scripting.executeScript=async()=>[{result:null}];
   await assert.rejects(popup.testCallPage(1,'prepare',[{}]),/valid response from the page \(startJob\)/);
 });
+test('blank screenshot detection checks the full canvas across strip boundaries',()=>{
+  const {popup}=setup();
+  const pixels=new Uint8ClampedArray(80*65*4).fill(255);
+  const ctx={getImageData(x,y,w,h){return {data:pixels.subarray(y*w*4,(y+h)*w*4)};}};
+  assert.equal(popup.blankScreenshot(ctx,80,40),true);
+  pixels[pixels.length-4]=0;
+  assert.equal(popup.blankScreenshot(ctx,80,65),false);
+});

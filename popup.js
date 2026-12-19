@@ -94,6 +94,17 @@ async function embeddedPNG(tab,id){
   if(!blob)throw Error('Unable to rasterize image.');
   return new Uint8Array(await blob.arrayBuffer());
 }
+// Scan strips to bound memory even for tall, stitched screenshots.
+function blankScreenshot(ctx,width,height){
+  let first;
+  for(let y=0;y<height;y+=64){
+    const pixels=ctx.getImageData(0,y,width,Math.min(64,height-y)).data;
+    const colors=new Uint32Array(pixels.buffer,pixels.byteOffset,pixels.length/4);
+    first??=colors[0];
+    for(const color of colors)if(color!==first)return false;
+  }
+  return true;
+}
 let lastCapture=0;
 async function capture(tab,id){
   let output=null,ctx=null,offset=0,scale=1,lastOffset=-1;
@@ -119,6 +130,7 @@ async function capture(tab,id){
     ctx.drawImage(bitmap,part.x*xRatio,part.y*yRatio,part.width*xRatio,part.height*yRatio,part.atX*scale,part.atY*scale,part.width*scale,part.height*scale);
     bitmap.close();
     if(part.complete) {
+      if(blankScreenshot(ctx,output.width,output.height))throw Error('Screenshot was blank. Wait for the visual to load and retry.');
       const blob=await new Promise(r=>output.toBlob(r,'image/png'));
       if(!blob)throw Error('Unable to encode PNG.');
       return new Uint8Array(await blob.arrayBuffer());

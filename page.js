@@ -78,6 +78,7 @@
   const imageLike=e=>e.tagName==='IMG'&&(e.matches('[data-d-component="svg"]')||e.alt||e.naturalWidth>=80||e.getBoundingClientRect().width>=80)&&e.getBoundingClientRect().width>=45&&e.getBoundingClientRect().height>=30;
   const richVisual='[data-d-component="box"],[data-d-component="card"],[data-d-component="grid"],[data-d-component="row"],[data-d-component="carousel"]';
   const widget='[data-d-component="slider"],[data-d-component="button"],[data-d-component="input"],[data-d-component="select"],[data-d-component="checkbox"],[data-d-component="radio-group"],[data-d-component="segmented-control"]';
+  const toolbar='[data-message-content-controls],[role=toolbar],[data-code-copy-state]';
   const codeBlock='pre,code[data-code-language],code[class*="language-"],.cm-content';
   function renderCode(e){
     const code=e.querySelector('.cm-content,code')||e;
@@ -112,8 +113,9 @@
         const text=textOf(el).replace(/\r\n?/g,'\n');
         const match=text.match(/^\s*([\w+#.-]{1,32})[ \t]*(?:\n|$)/);
         const lang=match?.[1].toLowerCase();
-        const body=text.slice(match?.[0].length||0).replace(/^(?:Copy code|Copy|Wrap lines|复制代码|复制)\n/i,'');
-        if(!body.trim())continue;
+        const body=text.slice(match?.[0].length||0).replace(/^(?:Copy code|Copy|Wrap lines|Run|运行|复制代码|复制)\n/i,'');
+        // A toolbar can have its own lines ("Python", "Run") above the actual source.
+        if(!body.trim()||/^(?:run|运行|execute)$/i.test(body.trim()))continue;
         const http=/^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+\S+\s+HTTP\/\d/i.test(body);
         const copy=el.querySelector('[aria-label*="copy" i],[aria-label*="复制"],[data-code-copy-state],[data-testid*="copy-code"]');
         const source=el.querySelector('code,[style*="white-space: pre"],[class*="whitespace-pre"],[class*="font-mono"],[data-code-language]');
@@ -143,14 +145,17 @@
     return '\n\n!['+(label||'Visual diagram')+']('+name+')\n\n';
   };
   function isVisual(e){
-    if(e.matches('svg')){const r=e.getBoundingClientRect();return r.width>=80&&r.height>=50;}
+    if(e.matches('svg')){
+      if(e.closest(toolbar+',button,[role=button]')||!visible(e))return false;
+      const r=e.getBoundingClientRect();return r.width>=80&&r.height>=50;
+    }
     if(e.matches('canvas,iframe'))return true;
     if(e.querySelector('canvas,iframe') && !e.querySelector('h1,h2,h3,h4,h5,h6,pre,table,[role=table]'))return true;
     if(e.matches('img'))return imageLike(e);
     if(e.tagName!=='DIV'&&e.tagName!=='FIGURE')return false;
     if(e.querySelector('table,[role=table],pre,h1,h2,h3,h4,h5,h6,img'))return false;
-    const svgs=[...e.querySelectorAll('svg')];
-    return svgs.some(s=>isVisual(s)) || (svgs.length>=2 && !e.querySelector('p,li,[role=listitem]'));
+    // Copy and expand icons often come in pairs, even on an otherwise empty table toolbar.
+    return [...e.querySelectorAll('svg')].some(isVisual);
   }
   const isInteractive=e=>e.matches(interactive+','+widget)||!!e.querySelector(interactive+','+widget)||
     [...e.querySelectorAll('button,[role=button]')].some(b=>/^(next|previous|play|pause|reset|start|stop|下一个|上一个|播放|暂停|重置)/i.test(norm(b.innerText||b.getAttribute('aria-label'))));
@@ -183,6 +188,7 @@
     const e=node,tag=e.tagName.toLowerCase();
     if(['script','style','noscript','path','use','defs'].includes(tag))return '';
     if(e.matches('[data-assistant-reasoning-summary],[data-assistant-message-actions],[data-message-actions],[data-message-attribution],[data-conversation-content-end],[role=status],[data-d-component="popover-trigger"]'))return '';
+    if(e.matches(toolbar))return '';
     if(opts.panels.has(e))return opts.panels.get(e);
     if(e.matches(codeBlock))return renderCode(e);
     // Share pages show the language above the pre as well as in its metadata.
@@ -208,7 +214,7 @@
     if(e.matches('table,[role=table]'))return renderTable(e,opts);
     if(e.matches('ul,ol,[role=list]'))return renderList(e,opts);
     if(/^h[1-6]$/.test(tag)){
-      if(e.getAttribute('aria-label')?.match(/You said:|ChatGPT said:/))return '';
+      if(/^(?:You said|ChatGPT said)[:：]$/i.test(norm(e.getAttribute('aria-label')||textOf(e))))return '';
       return '\n\n'+'#'.repeat(Number(tag[1]))+' '+renderChildren(e,opts,true).trim()+'\n\n';
     }
     if(tag==='blockquote')return '\n\n'+renderChildren(e,opts).trim().split('\n').map(s=>'> '+s).join('\n')+'\n\n';
